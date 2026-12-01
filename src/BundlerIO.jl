@@ -35,6 +35,7 @@ function load(ss::Stream{format"OUT"}; colors=true, keypoints=true, F=Float64)
     if colors
         color_array = Array{Color, 1}(undef, n_points)
     end
+    keypoints_dict = nothing
     if keypoints
         keypoints_dict = Dict{Tuple{Int, Int}, Int}()
     end
@@ -78,10 +79,10 @@ function save(f::File{format"OUT"}, bundle::Bundle)
     j(x) = join(x, " ")
     open(f, "w") do s
         write(s, magic(format"OUT"))
-        write(s, "$(size(bundle.cameras, 1)) $(size(bundle.points, 1))\n")
+        write(s, "$(size(bundle.cameras, 1)) $(size(bundle.points, 2))\n")
         for cam in bundle.cameras
             write(s, "$(cam.fx) $(cam.k1) $(cam.k2)\n")
-            R = cam.Rc_w
+	    R = copy(cam.Rc_w)
             R[3,:] *= -1 # still different coordinate systems
             write(s, j(R[1,:]) * "\n")
             write(s, j(R[2,:]) * "\n")
@@ -91,7 +92,7 @@ function save(f::File{format"OUT"}, bundle::Bundle)
         end
 
         for point_index in 1:size(bundle.points,2)
-            p = bundle.points[point_index]
+            p = bundle.points[:, point_index]
             write(s, j(p)*"\n")
             if !isnothing(bundle.colors)
                 c = bundle.colors[point_index]

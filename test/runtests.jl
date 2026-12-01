@@ -4,6 +4,8 @@ using BundlerIO
 using Downloads
 using ImageProjectiveGeometry
 
+include("bundle_io.jl")
+
 @testset "BundlerIO" begin
     # download an example file
     url = "https://raw.githubusercontent.com/snavely/bundler_sfm/master/examples/kermit/results.example/bundle.out"
